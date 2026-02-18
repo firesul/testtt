@@ -39,77 +39,125 @@ La gestión de grandes comunidades en Discord requiere herramientas que vayan m�
 
 Representación del modelo relacional de la base de datos con sus entidades, atributos y relaciones.
 
+<!-- Diagrama visual generado en dbdiagram.io -->
+![Diagrama Entidad-Relación](images/diagrama-er.png)
+
+> **Nota:** Si la imagen no carga, puedes ver el diagrama interactivo en [dbdiagram.io](https://dbdiagram.io/d).
+
 ### Leyenda de cardinalidades
 
-| Relación | Notación | Significado |
-|----------|----------|-------------|
-| `guilds \|\|--o{ users` | **1:N** | Un servidor tiene muchos usuarios |
-| `users \|\|--o{ warnings` | **1:N** | Un usuario tiene muchas advertencias |
-| `users \|\|--o{ bans` | **1:N** | Un usuario tiene muchos baneos |
-| `users \|\|--o{ logs` | **1:N** | Un usuario genera muchos logs |
+| Relación | Cardinalidad | Significado |
+|----------|:------------:|-------------|
+| `SERVIDOR` → `USUARIO` | **1:N** | Un servidor tiene N usuarios |
+| `SERVIDOR` → `MODERADOR` | **1:N** | Un servidor tiene N moderadores |
+| `SERVIDOR` → `CONFIG_AUTO_MODERACION` | **1:N** | Un servidor tiene N configuraciones |
+| `USUARIO` → `MODERADOR` | **1:N** | Un usuario puede ser moderador en N servidores |
+| `MODERADOR` → `ADVERTENCIA` | **1:N** | Un moderador emite N advertencias |
+| `MODERADOR` → `HISTORIAL` | **1:N** | Un moderador realiza N acciones |
+| `USUARIO` → `ADVERTENCIA` | **1:N** | Un usuario recibe N advertencias |
+| `USUARIO` → `BANEO` | **1:N** | Un usuario recibe N baneos |
+| `USUARIO` → `HISTORIAL` | **1:N** | Un usuario genera N registros |
 
 > **¿Cómo leer las relaciones?**
 >
-> `users ||--o{ warnings` → Relación **1:N** — *"Un usuario puede tener **N** advertencias, pero cada advertencia pertenece a **1** solo usuario"*.
+> `USUARIO ||--o{ ADVERTENCIA` → Relación **1:N** — *"Un usuario puede tener **N** advertencias, pero cada advertencia pertenece a **1** solo usuario"*.
 >
-> `guilds ||--o{ users` → Relación **1:N** — *"Un servidor puede tener **N** usuarios registrados, pero cada usuario pertenece a **1** solo servidor"*.
+> `MODERADOR ||--o{ BANEO` → Relación **1:N** — *"Un moderador puede ejecutar **N** baneos, pero cada baneo fue ejecutado por **1** solo moderador"*.
 
 ```mermaid
 erDiagram
-    guilds ||--o{ users : "contiene"
-    users ||--o{ warnings : "recibe"
-    users ||--o{ bans : "recibe"
-    users ||--o{ logs : "genera"
+    SERVIDOR ||--o{ USUARIO : "tiene"
+    SERVIDOR ||--o{ MODERADOR : "tiene"
+    SERVIDOR ||--o{ CONFIG_AUTO_MODERACION : "tiene"
+    USUARIO ||--o{ MODERADOR : "es"
+    USUARIO ||--o{ ADVERTENCIA : "recibe"
+    USUARIO ||--o{ BANEO : "recibe"
+    USUARIO ||--o{ HISTORIAL : "genera"
+    MODERADOR ||--o{ ADVERTENCIA : "emite"
+    MODERADOR ||--o{ HISTORIAL : "realiza"
+    MODERADOR ||--o{ BANEO : "ejecuta"
 
-    guilds {
-        BIGINT id PK "Discord Snowflake del servidor"
-        VARCHAR(100) name "Nombre del servidor"
-        JSONB settings "Configuración de auto-moderación"
+    SERVIDOR {
+        INTEGER server_id PK
+        VARCHAR(100) server_name "NOT NULL"
+        DATE created_date "NOT NULL"
+        INTEGER owner_id "NOT NULL"
     }
 
-    users {
-        BIGINT id PK "Discord Snowflake del usuario"
-        BIGINT guild_id FK "Servidor al que pertenece"
-        VARCHAR(32) username "Nombre de usuario"
-        INT points "Puntos de infracción acumulados"
-        TIMESTAMP joined_at "Fecha de ingreso"
+    USUARIO {
+        INTEGER user_id PK
+        VARCHAR(50) username "NOT NULL"
+        VARCHAR(10) discriminator "NOT NULL"
+        DATE join_date "NOT NULL"
+        INTEGER total_points
     }
 
-    warnings {
-        SERIAL id PK "ID autoincremental"
-        BIGINT user_id FK "Usuario que recibe la advertencia"
-        BIGINT moderator_id "Moderador que la emitió"
-        TEXT reason "Razón de la advertencia"
-        INT points "Puntos que suma esta infracción"
-        TIMESTAMP created_at "Fecha de creación"
+    MODERADOR {
+        INTEGER moderator_id PK
+        INTEGER user_id FK
+        INTEGER server_id FK
+        VARCHAR(50) role "NOT NULL"
+        VARCHAR(255) permissions "NOT NULL"
     }
 
-    bans {
-        SERIAL id PK "ID autoincremental"
-        BIGINT user_id FK "Usuario baneado"
-        BIGINT moderator_id "Moderador que lo baneó"
-        TEXT reason "Razón del baneo"
-        TIMESTAMP expires_at "Fecha de expiración (NULL si permanente)"
-        BOOLEAN active "Si el baneo sigue activo"
+    ADVERTENCIA {
+        INTEGER warning_id PK
+        INTEGER user_id FK
+        INTEGER server_id FK
+        INTEGER moderator_id FK
+        VARCHAR(255) reason "NOT NULL"
+        INTEGER points "NOT NULL"
+        TIMESTAMP created_at "NOT NULL"
     }
 
-    logs {
-        SERIAL id PK "ID autoincremental"
-        BIGINT user_id FK "Usuario asociado"
-        VARCHAR(50) action_type "Tipo de acción (warn, ban, kick, etc.)"
-        JSONB details "Detalles adicionales en formato JSON"
-        TIMESTAMP timestamp "Fecha y hora del evento"
+    HISTORIAL {
+        INTEGER log_id PK
+        INTEGER user_id FK
+        INTEGER server_id FK
+        INTEGER moderator_id FK
+        VARCHAR(50) action_type "NOT NULL"
+        VARCHAR(255) description "NOT NULL"
+        TIMESTAMP timestamp "NOT NULL"
+    }
+
+    BANEO {
+        INTEGER ban_id PK
+        INTEGER user_id FK
+        INTEGER server_id FK
+        INTEGER moderator_id FK
+        VARCHAR(20) ban_type "NOT NULL"
+        VARCHAR(255) reason "NOT NULL"
+        DATE start_date "NOT NULL"
+        DATE expiration_date "NOT NULL"
+        BOOLEAN is_active "NOT NULL"
+    }
+
+    CONFIG_AUTO_MODERACION {
+        INTEGER config_id PK
+        INTEGER server_id FK
+        VARCHAR(255) banned_words
+        INTEGER max_mentions
+        BOOLEAN block_invites
+        BOOLEAN flood_protection_enabled
+        INTEGER flood_time_window
+        INTEGER flood_message_limit
     }
 ```
 
 ### Resumen de relaciones
 
 | Relación | Cardinalidad | Descripción |
-|----------|-------------|-------------|
-| `guilds` → `users` | **1:N** | Un servidor tiene N usuarios registrados |
-| `users` → `warnings` | **1:N** | Un usuario recibe N advertencias |
-| `users` → `bans` | **1:N** | Un usuario tiene N baneos |
-| `users` → `logs` | **1:N** | Un usuario genera N registros de actividad |
+|----------|:------------:|-------------|
+| `SERVIDOR` → `USUARIO` | **1:N** | Un servidor contiene N usuarios |
+| `SERVIDOR` → `MODERADOR` | **1:N** | Un servidor tiene N moderadores |
+| `SERVIDOR` → `CONFIG_AUTO_MODERACION` | **1:N** | Un servidor tiene N reglas de configuración |
+| `USUARIO` → `MODERADOR` | **1:N** | Un usuario puede ser moderador en N servidores |
+| `MODERADOR` → `ADVERTENCIA` | **1:N** | Un moderador emite N advertencias |
+| `MODERADOR` → `BANEO` | **1:N** | Un moderador ejecuta N baneos |
+| `MODERADOR` → `HISTORIAL` | **1:N** | Un moderador realiza N acciones |
+| `USUARIO` → `ADVERTENCIA` | **1:N** | Un usuario recibe N advertencias |
+| `USUARIO` → `BANEO` | **1:N** | Un usuario recibe N baneos |
+| `USUARIO` → `HISTORIAL` | **1:N** | Un usuario genera N entradas en el historial |
 
 ---
 
@@ -121,69 +169,106 @@ Representación orientada a objetos del sistema de moderación, mostrando las cl
 
 | Notación | Significado |
 |----------|-------------|
-| `"1" --> "N"` | **Asociación 1:N** — un objeto se relaciona con muchos otros (uno a muchos) |
+| `"1" --> "N"` | **Asociación 1:N** — un objeto se relaciona con muchos otros |
 | `..>` | **Dependencia** — una clase usa o depende de otra |
 
 > **¿Cómo leer las relaciones?**
 >
-> `User "1" --> "N" Warning` se lee: *"Un usuario **tiene** N advertencias"*. El `1` indica que cada advertencia pertenece a un solo usuario, y la `N` indica que un usuario puede tener muchas advertencias (1:N).
+> `Usuario "1" --> "N" Advertencia` → Relación **1:N** — *"Un usuario **recibe** N advertencias"*.
 >
-> `ModerationSystem ..> User` se lee: *"El sistema de moderación **depende de / gestiona** usuarios"*.
+> `Moderador "1" --> "N" Baneo` → Relación **1:N** — *"Un moderador **ejecuta** N baneos"*.
 
 ```mermaid
 classDiagram
-    class User {
-        +String id
-        +String username
-        +Integer points
-        +Date joinedAt
-        +addPoints(amount)
-        +removePoints(amount)
-        +getHistory() List~Log~
+    class Servidor {
+        +Integer serverId
+        +String serverName
+        +Date createdDate
+        +Integer ownerId
+        +getUsuarios() List~Usuario~
+        +getConfig() List~ConfigAutoModeracion~
     }
 
-    class Warning {
-        +Integer id
-        +String userId
-        +String moderatorId
+    class Usuario {
+        +Integer userId
+        +String username
+        +String discriminator
+        +Date joinDate
+        +Integer totalPoints
+        +addPoints(amount)
+        +removePoints(amount)
+        +getHistorial() List~Historial~
+    }
+
+    class Moderador {
+        +Integer moderatorId
+        +Integer userId
+        +Integer serverId
+        +String role
+        +String permissions
+        +emitirAdvertencia(Usuario target, String reason)
+        +ejecutarBaneo(Usuario target, String reason, String type)
+    }
+
+    class Advertencia {
+        +Integer warningId
+        +Integer userId
+        +Integer serverId
+        +Integer moderatorId
         +String reason
         +Integer points
         +Date createdAt
         +isValid() Boolean
     }
 
-    class Ban {
-        +Integer id
-        +String userId
-        +String moderatorId
-        +String reason
-        +Date expiresAt
-        +Boolean active
-        +revoke()
-    }
-
-    class Log {
-        +Integer id
-        +String userId
+    class Historial {
+        +Integer logId
+        +Integer userId
+        +Integer serverId
+        +Integer moderatorId
         +String actionType
-        +String details
+        +String description
         +Date timestamp
         +format() String
     }
 
-    class ModerationSystem {
-        +warn(User target, String reason)
-        +ban(User target, String reason, Date duration)
-        +kick(User target, String reason)
-        +getLogs(User target) List~Log~
+    class Baneo {
+        +Integer banId
+        +Integer userId
+        +Integer serverId
+        +Integer moderatorId
+        +String banType
+        +String reason
+        +Date startDate
+        +Date expirationDate
+        +Boolean isActive
+        +isExpired() Boolean
+        +revoke()
     }
 
-    User "1" --> "N" Warning : tiene
-    User "1" --> "N" Ban : tiene
-    User "1" --> "N" Log : genera
-    ModerationSystem ..> User : gestiona
-    ModerationSystem ..> Warning : crea
-    ModerationSystem ..> Ban : crea
+    class ConfigAutoModeracion {
+        +Integer configId
+        +Integer serverId
+        +String bannedWords
+        +Integer maxMentions
+        +Boolean blockInvites
+        +Boolean floodProtectionEnabled
+        +Integer floodTimeWindow
+        +Integer floodMessageLimit
+        +toggle()
+        +updateRules()
+    }
+
+    Servidor "1" --> "N" Usuario : tiene
+    Servidor "1" --> "N" Moderador : tiene
+    Servidor "1" --> "N" ConfigAutoModeracion : tiene
+    Usuario "1" --> "N" Moderador : es
+    Usuario "1" --> "N" Advertencia : recibe
+    Usuario "1" --> "N" Baneo : recibe
+    Usuario "1" --> "N" Historial : genera
+    Moderador "1" --> "N" Advertencia : emite
+    Moderador "1" --> "N" Baneo : ejecuta
+    Moderador "1" --> "N" Historial : realiza
 ```
 
 ### Diferencias entre el diagrama E-R y el diagrama UML
@@ -194,3 +279,5 @@ classDiagram
 | **Muestra** | Tablas, columnas, tipos de datos, claves | Clases, atributos, métodos |
 | **Cardinalidad** | `\|\|--o{` (notación Crow's foot) | `"1" --> "N"` (notación clásica 1:N) |
 | **Uso** | Implementar la base de datos (SQL) | Diseñar la lógica del código |
+
+

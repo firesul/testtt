@@ -41,17 +41,18 @@ Representación del modelo relacional de la base de datos con sus entidades, atr
 
 ### Leyenda de cardinalidades
 
-| Símbolo | Significado | Ejemplo |
-|---------|-------------|---------|
-| `\|\|` | **Exactamente uno** (1) | Un usuario pertenece a exactamente un servidor |
-| `o{` | **Cero o muchos** (0..N) | Un usuario puede tener cero o muchas advertencias |
-| `\|{` | **Uno o muchos** (1..N) | Un servidor tiene uno o muchos usuarios |
+| Relación | Notación | Significado |
+|----------|----------|-------------|
+| `guilds \|\|--o{ users` | **1:N** | Un servidor tiene muchos usuarios |
+| `users \|\|--o{ warnings` | **1:N** | Un usuario tiene muchas advertencias |
+| `users \|\|--o{ bans` | **1:N** | Un usuario tiene muchos baneos |
+| `users \|\|--o{ logs` | **1:N** | Un usuario genera muchos logs |
 
 > **¿Cómo leer las relaciones?**
 >
-> `users ||--o{ warnings` se lee: *"Un usuario puede tener **cero o muchas** advertencias, pero cada advertencia pertenece a **exactamente un** usuario"*.
+> `users ||--o{ warnings` → Relación **1:N** — *"Un usuario puede tener **N** advertencias, pero cada advertencia pertenece a **1** solo usuario"*.
 >
-> `guilds ||--o{ users` se lee: *"Un servidor puede tener **cero o muchos** usuarios registrados, pero cada usuario registrado pertenece a **exactamente un** servidor"*.
+> `guilds ||--o{ users` → Relación **1:N** — *"Un servidor puede tener **N** usuarios registrados, pero cada usuario pertenece a **1** solo servidor"*.
 
 ```mermaid
 erDiagram
@@ -105,10 +106,10 @@ erDiagram
 
 | Relación | Cardinalidad | Descripción |
 |----------|-------------|-------------|
-| `guilds` → `users` | 1 a muchos (0..N) | Un servidor puede tener muchos usuarios registrados |
-| `users` → `warnings` | 1 a muchos (0..N) | Un usuario puede recibir muchas advertencias |
-| `users` → `bans` | 1 a muchos (0..N) | Un usuario puede tener muchos baneos |
-| `users` → `logs` | 1 a muchos (0..N) | Un usuario puede generar muchos registros de actividad |
+| `guilds` → `users` | **1:N** | Un servidor tiene N usuarios registrados |
+| `users` → `warnings` | **1:N** | Un usuario recibe N advertencias |
+| `users` → `bans` | **1:N** | Un usuario tiene N baneos |
+| `users` → `logs` | **1:N** | Un usuario genera N registros de actividad |
 
 ---
 

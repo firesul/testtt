@@ -40,7 +40,7 @@ La gestión de grandes comunidades en Discord requiere herramientas que vayan m�
 Representación del modelo relacional de la base de datos con sus entidades, atributos y relaciones.
 
 <!-- Diagrama visual generado en dbdiagram.io -->
-![Diagrama Entidad-Relación](images/image.png)
+![Diagrama Entidad-Relación](image.png)
 
 > **Nota:** Si la imagen no carga, puedes ver el diagrama interactivo en [dbdiagram.io](https://dbdiagram.io/d).
 

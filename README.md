@@ -4,7 +4,7 @@ Un bot de moderación avanzada para Discord, diseñado para mantener servidores 
 
 ---
 
-## 1. Título
+## 1. Títul
 
 **Advanced Discord Moderator**
 

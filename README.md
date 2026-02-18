@@ -39,7 +39,7 @@ La gestión de grandes comunidades en Discord requiere herramientas que vayan m�
 
 Representación del modelo relacional de la base de datos con sus entidades, atributos y relaciones.
 
-![Diagrama Entidad-Relación](images/Diagrama%20en%20blanco.png)
+![Diagrama Entidad-Relación](Diagrama%20en%20blanco.png)
 
 ### Leyenda de cardinalidades
 

@@ -4,7 +4,7 @@ Un bot de moderación avanzada para Discord, diseñado para mantener servidores 
 
 ---
 
-## 1. Títul
+## 1. Título
 
 **Advanced Discord Moderator**
 
@@ -40,7 +40,7 @@ La gestión de grandes comunidades en Discord requiere herramientas que vayan m�
 Representación del modelo relacional de la base de datos con sus entidades, atributos y relaciones.
 
 <!-- Diagrama visual generado en dbdiagram.io -->
-![Diagrama Entidad-Relación](image.png)
+![Diagrama Entidad-Relación](images/diagrama-er.svg)
 
 > **Nota:** Si la imagen no carga, puedes ver el diagrama interactivo en [dbdiagram.io](https://dbdiagram.io/d).
 

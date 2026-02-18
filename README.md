@@ -39,10 +39,7 @@ La gestión de grandes comunidades en Discord requiere herramientas que vayan m�
 
 Representación del modelo relacional de la base de datos con sus entidades, atributos y relaciones.
 
-<!-- Diagrama visual generado en dbdiagram.io -->
-![Diagrama Entidad-Relación](Diagrama%20en%20blanco.png)
-
-> **Nota:** Si la imagen no carga, puedes ver el diagrama interactivo en [dbdiagram.io](https://dbdiagram.io/d).
+![Diagrama Entidad-Relación](images/Diagrama%20en%20blanco.png)
 
 ### Leyenda de cardinalidades
 
@@ -144,20 +141,7 @@ erDiagram
     }
 ```
 
-### Resumen de relaciones
 
-| Relación | Cardinalidad | Descripción |
-|----------|:------------:|-------------|
-| `SERVIDOR` → `USUARIO` | **1:N** | Un servidor contiene N usuarios |
-| `SERVIDOR` → `MODERADOR` | **1:N** | Un servidor tiene N moderadores |
-| `SERVIDOR` → `CONFIG_AUTO_MODERACION` | **1:N** | Un servidor tiene N reglas de configuración |
-| `USUARIO` → `MODERADOR` | **1:N** | Un usuario puede ser moderador en N servidores |
-| `MODERADOR` → `ADVERTENCIA` | **1:N** | Un moderador emite N advertencias |
-| `MODERADOR` → `BANEO` | **1:N** | Un moderador ejecuta N baneos |
-| `MODERADOR` → `HISTORIAL` | **1:N** | Un moderador realiza N acciones |
-| `USUARIO` → `ADVERTENCIA` | **1:N** | Un usuario recibe N advertencias |
-| `USUARIO` → `BANEO` | **1:N** | Un usuario recibe N baneos |
-| `USUARIO` → `HISTORIAL` | **1:N** | Un usuario genera N entradas en el historial |
 
 ---
 
@@ -279,5 +263,4 @@ classDiagram
 | **Muestra** | Tablas, columnas, tipos de datos, claves | Clases, atributos, métodos |
 | **Cardinalidad** | `\|\|--o{` (notación Crow's foot) | `"1" --> "N"` (notación clásica 1:N) |
 | **Uso** | Implementar la base de datos (SQL) | Diseñar la lógica del código |
-
 

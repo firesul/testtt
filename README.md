@@ -118,14 +118,14 @@ Representación orientada a objetos del sistema de moderación, mostrando las cl
 
 ### Leyenda de relaciones UML
 
-| Símbolo | Significado |
-|---------|-------------|
-| `"1" --> "*"` | **Asociación:** un objeto se relaciona con muchos otros (1 a muchos) |
-| `..>` | **Dependencia:** una clase usa o depende de otra |
+| Notación | Significado |
+|----------|-------------|
+| `"1" --> "N"` | **Asociación 1:N** — un objeto se relaciona con muchos otros (uno a muchos) |
+| `..>` | **Dependencia** — una clase usa o depende de otra |
 
 > **¿Cómo leer las relaciones?**
 >
-> `User "1" --> "*" Warning` se lee: *"Un usuario **tiene** muchas advertencias"*. El `1` indica que cada advertencia pertenece a un solo usuario, y el `*` (asterisco) indica que un usuario puede tener cualquier cantidad de advertencias (0, 1, 2, ..., N).
+> `User "1" --> "N" Warning` se lee: *"Un usuario **tiene** N advertencias"*. El `1` indica que cada advertencia pertenece a un solo usuario, y la `N` indica que un usuario puede tener muchas advertencias (1:N).
 >
 > `ModerationSystem ..> User` se lee: *"El sistema de moderación **depende de / gestiona** usuarios"*.
 
@@ -177,9 +177,9 @@ classDiagram
         +getLogs(User target) List~Log~
     }
 
-    User "1" --> "*" Warning : tiene
-    User "1" --> "*" Ban : tiene
-    User "1" --> "*" Log : genera
+    User "1" --> "N" Warning : tiene
+    User "1" --> "N" Ban : tiene
+    User "1" --> "N" Log : genera
     ModerationSystem ..> User : gestiona
     ModerationSystem ..> Warning : crea
     ModerationSystem ..> Ban : crea
@@ -191,5 +191,5 @@ classDiagram
 |---------|--------------------------|--------------------------|
 | **Enfoque** | Estructura de la base de datos | Diseño orientado a objetos |
 | **Muestra** | Tablas, columnas, tipos de datos, claves | Clases, atributos, métodos |
-| **Cardinalidad** | `\|\|--o{` (notación Crow's foot) | `"1" --> "*"` (notación UML) |
+| **Cardinalidad** | `\|\|--o{` (notación Crow's foot) | `"1" --> "N"` (notación clásica 1:N) |
 | **Uso** | Implementar la base de datos (SQL) | Diseñar la lógica del código |
